@@ -64,6 +64,27 @@ omarchy plugin enable gil.notification-history --section right
 omarchy bar move gil.notification-history --after omarchy.power
 ```
 
+### gil.browser-picker
+
+Chooses which installed browser opens a link, instead of always the default.
+
+![gil.browser-picker overlay](screenshots/browser-picker.png)
+
+Every link an app opens through xdg-open or the portal (http and https) lands in an overlay card in the herdr overlay's shape (the Omarchy menu's `[menu]` surface, row, and font tokens): the link under the header, the installed browsers with their icons, `j`/`k` or Up/Down move, Enter opens the link in the browser under the cursor and remembers the choice in `$XDG_STATE_HOME/gil.browser-picker/last` (the cursor starts there next time), Esc or a click outside cancels. The chosen browser launches through Omarchy's own path: `omarchy-cmd-browser-handoff`, else `uwsm-app` via `systemd-run --user`, then `omarchy-hyprland-focus-app`. If the shell does not answer (restart in flight, a TTY), the link opens in the plain default browser with a notification, so no click is lost. A browser entry is a `.desktop` file that registers `x-scheme-handler/http` or `https` and has Categories `WebBrowser`, so scheme-registering apps that are not browsers stay out; entries dedupe by binary (Chrome ships a NoDisplay duplicate; the visible one wins).
+
+The hook is one line: `~/.local/share/applications/omarchy-browser.desktop`, the http/https handler that `hyprland-mimeapps.list` names, runs the plugin's summon script instead of Omarchy's launcher. `omarchy default browser`, `omarchy-launch-browser`, `$BROWSER` and the private-window launch keep acting on the plain default, because `omarchy-cmd-default-browser` skips that entry by name.
+
+Setup after copying:
+
+```bash
+omarchy plugin enable gil.browser-picker
+omarchy restart shell
+sed -i "s|^Exec=.*|Exec=$HOME/.config/omarchy/plugins/gil.browser-picker/browser-picker summon %U|" \
+  ~/.local/share/applications/omarchy-browser.desktop
+```
+
+Undo by restoring that entry's `Exec=omarchy-launch-browser %U`. Links clicked inside a browser still navigate in that browser; the picker only sees links an app hands to the desktop.
+
 ## Cloned plugins
 
 Made with `omarchy plugin clone <id>`, which copies a packaged widget into `~/.config/omarchy/plugins/<user>.<name>/` and points the bar at the copy. A clone no longer gets upstream fixes, so they're merged by hand. The originals are Omarchy's (MIT, Copyright (c) David Heinemeier Hansson / 37signals).

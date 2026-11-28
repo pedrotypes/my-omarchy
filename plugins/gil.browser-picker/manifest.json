@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "gil.browser-picker",
+  "name": "browser picker",
+  "version": "1.0.0",
+  "author": "gil",
+  "description": "Chooses which installed browser opens a link, in the herdr-agents overlay's look. The router entry omarchy-browser.desktop runs browser-picker summon, so link clicks open the picker instead of the default browser. Overlay: omarchy-shell shell summon gil.browser-picker '{\"urls\":[\"https://omarchy.org\"]}'",
+  "kinds": [
+    "overlay"
+  ],
+  "entryPoints": {
+    "overlay": "Overlay.qml"
+  },
+  "keepLoaded": true
+}
